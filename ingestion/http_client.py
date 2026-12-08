@@ -11,7 +11,7 @@ logger = get_logger("http_client")
 RETRYABLE_STATUS_CODES = [429, 500, 502, 503, 504]
 
 def request_with_retry(
-    session: requests.Session, method: str, url: str, **kwargs: Any
+    session: requests.Session, method: str, url: str, **kwargs: Any,
     max_retries: int = MAX_RETRIES,
     base_delay: float = 1.0,
 ) -> requests.Response:
