@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voltgrid-ev-databricks"
+version = "0.1.0"
+description = "VoltGrid EV Charging Lakehouse on Databricks"
+requires-python = ">=3.11"
+dependencies = [
+    "requests==2.32.3",
+    "pydantic==2.9.2",
+    "python-dotenv==1.0.1",
+]
+
+[tool.setuptools.packages.find]
+include = ["config*", "ingestion*", "pipelines*", "quality*", "tools*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"

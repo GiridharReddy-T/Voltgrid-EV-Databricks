@@ -1,0 +1,31 @@
+bundle:
+  name: voltgrid-ev-databricks
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog target catalog
+    default: voltgrid_dev
+  warehouse_id:
+    description: Serverless SQL Warehouse ID
+    default: 96cc82bafddfcfe4
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-21550475-2c63.cloud.databricks.com
+      profile: voltgrid_dev
+    variables:
+      catalog: voltgrid_dev
+
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-21550475-2c63.cloud.databricks.com
+      profile: voltgrid_dev
+    variables:
+      catalog: voltgrid_prod

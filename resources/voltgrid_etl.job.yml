@@ -1,0 +1,18 @@
+resources:
+  jobs:
+    voltgrid_etl_job:
+      name: "[${bundle.target}] VoltGrid Medallion ETL"
+      max_concurrent_runs: 1
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+
+      tasks:
+        - task_key: setup_unity_catalog
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../gold/00_setup_uc.sql
+            parameters:
+              catalog: ${var.catalog}
