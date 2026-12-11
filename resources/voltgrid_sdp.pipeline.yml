@@ -1,0 +1,18 @@
+resources:
+  pipelines:
+    voltgrid_medallion_sdp:
+      name: "[${bundle.target}] VoltGrid Medallion SDP"
+      catalog: ${var.catalog}
+      schema: bronze
+      serverless: true
+      root_path: ..
+      configuration:
+        voltgrid.catalog: ${var.catalog}
+        voltgrid.pii_salt: ${var.pii_salt}
+      libraries:
+        - file:
+            path: ../pipelines/01_bronze_autoloader.py
+        - file:
+            path: ../pipelines/02_silver_conformance.py
+        - file:
+            path: ../pipelines/03_silver_auto_cdc.py

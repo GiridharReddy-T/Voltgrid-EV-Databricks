@@ -11,7 +11,10 @@ variables:
   warehouse_id:
     description: Serverless SQL Warehouse ID
     default: 96cc82bafddfcfe4
-
+  pii_salt:
+    description: Salt used for deterministic SHA-256 PII hashing in Silver
+    default: "voltgrid-dev-salt-do-not-use-in-prod"
+    
 targets:
   dev:
     mode: development
