@@ -16,3 +16,29 @@ resources:
               path: ../gold/00_setup_uc.sql
             parameters:
               catalog: ${var.catalog}
+
+        - task_key: run_medallion_sdp
+          depends_on:
+            - task_key: setup_unity_catalog
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.voltgrid_medallion_sdp.id}
+
+        - task_key: build_gold_dimensions
+          depends_on:
+            - task_key: run_medallion_sdp
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../gold/01_dimensions.sql
+            parameters:
+              catalog: ${var.catalog}
+
+        - task_key: build_gold_facts_and_marts
+          depends_on:
+            - task_key: build_gold_dimensions
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../gold/02_facts_and_marts.sql
+            parameters:
+              catalog: ${var.catalog}
