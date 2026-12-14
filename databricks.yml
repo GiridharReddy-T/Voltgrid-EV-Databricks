@@ -14,7 +14,10 @@ variables:
   pii_salt:
     description: Salt used for deterministic SHA-256 PII hashing in Silver
     default: "voltgrid-dev-salt-do-not-use-in-prod"
-    
+  schedule_pause_status:
+    description: Pause job schedule in dev, unpause in prod
+    default: PAUSED
+
 targets:
   dev:
     mode: development
@@ -32,3 +35,4 @@ targets:
       profile: voltgrid_dev
     variables:
       catalog: voltgrid_prod
+      schedule_pause_status: UNPAUSED

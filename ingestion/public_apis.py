@@ -1,12 +1,30 @@
 """Live public API collectors: Open-Meteo weather, Frankfurter FX, Nager.Date holidays."""
 import argparse
+import sys
 import csv
 import json
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 import requests
+
+def _bootstrap_sys_path() -> None:
+    candidates = [Path.cwd(), Path.cwd().parent]
+    if "__file__" in globals():
+        candidates.insert(0,Path(__file__).resolve().parent.parent)
+    for idx, arg in enumerate(sys.argv):
+        if arg == "--project-root" and idx + 1 < len(sys.argv):
+            p = sys.argv[idx + 1]
+            candidates.insert(0, Path(p if p.startswith("/Workspace") else f"/Workspace{p}"))
+            candidates.insert(0, Path(p))
+            break
+    for cand in candidates:
+        if (cand / "config").is_dir() and str(cand) not in sys.path:
+            sys.path.insert(0, str(cand))
+            return
+_bootstrap_sys_path()
 
 from config.logger import get_logger
 from config.settings import RAW_VOLUME_ROOT
@@ -131,17 +149,31 @@ def run_public_ingestion(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Collect live public enrichment APIs")
-    parser.add_argument("--ingest-date", default="2026-11-05")
-    parser.add_argument("--start-date", default="2026-11-01")
-    parser.add_argument("--end-date", default="2026-11-05")
-    parser.add_argument("--year", type=int, default=2026)
-    parser.add_argument("--stations-dir", type=Path, default=Path(RAW_VOLUME_ROOT) / "voltgrid" / "stations")
-    parser.add_argument("--output-root", type=Path, default=Path(RAW_VOLUME_ROOT) / "public")
+    parser.add_argument("--catalog", default=None, help="Databricks catalog name for public tables (default: from env)")
+    parser.add_argument("--ingest-date", default=None)
+    parser.add_argument("--start-date", default=None)
+    parser.add_argument("--end-date", default=None)
+    parser.add_argument("--project-root", default = None)
+    parser.add_argument("--lookback-days", type=int, default=7)
+    parser.add_argument("--year", type=int, default=None)
+    parser.add_argument("--stations-dir", type=Path, default=None)
+    parser.add_argument("--output-root", type=Path, default=None)
     args = parser.parse_args()
 
+    today_utc = datetime.now(timezone.utc).date()
+    ingest_date = args.ingest_date or today_utc.isoformat()
+    end_date = args.end_date or today_utc.isoformat()
+    start_date = args.start_date or (today_utc - timedelta(days=args.lookback_days)).isoformat()
+    year = args.year or today_utc.year
+
+    landing_root = (
+        Path(f"/Volumes/{args.catalog}/raw/landing") if args.catalog else Path(RAW_VOLUME_ROOT)
+    )
+    stations_dir = args.stations_dir or (landing_root / "voltgrid" / "stations")
+    output_root = args.output_root or (landing_root / "public")
+
     counts = run_public_ingestion(
-        args.ingest_date, args.start_date, args.end_date, args.year,
-        args.stations_dir, args.output_root,
+        ingest_date, start_date, end_date, year, stations_dir, output_root,
     )
     print(json.dumps(counts, indent=2))
 
