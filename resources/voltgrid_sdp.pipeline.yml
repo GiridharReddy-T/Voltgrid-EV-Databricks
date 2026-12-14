@@ -16,3 +16,9 @@ resources:
             path: ../pipelines/02_silver_conformance.py
         - file:
             path: ../pipelines/03_silver_auto_cdc.py
+        - file:
+            path: ../pipelines/04_silver_enrichment.py
+        - file:
+            path: ../pipelines/05_phase2_streaming_bronze.py
+        - file:
+            path: ../pipelines/06_phase2_silver_gold.py
